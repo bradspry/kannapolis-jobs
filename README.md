@@ -33,6 +33,7 @@ python run.py --evening                  # only evening/PM or second-shift jobs
 python run.py --part-time --evening      # part-time evening work only
 python run.py --school-bus               # school bus jobs across the three districts
 python run.py --title-match "mechanic|automotive|diesel"   # filter titles by regex
+python run.py --clean                    # delete previous output files and exit
 ```
 
 Results are deduplicated by URL, sorted by company then title, and written to
@@ -53,6 +54,10 @@ only when the matching flag is used:
 ```
 jobs_all_20260821_100948_speedway_parttime_technician_part1.txt
 ```
+
+Output accumulates across runs. `python run.py --clean` deletes every earlier
+`_part{N}.txt` file in either naming scheme and exits without running any
+modules; nothing else in the directory is touched.
 
 `--part-time` filters by job title after fetching, so it applies uniformly
 across every module regardless of whether that module supports a keyword

@@ -10,11 +10,13 @@ Usage:
     python run.py warehouse --modules indeed dhl kcs
     python run.py --part-time                # only part-time jobs ("part time" or "PT")
     python run.py --title-match "mechanic|automotive|diesel"   # filter titles by regex
+    python run.py --clean                    # delete previous *_part{N}.txt output and exit
 
 Licensed under the GNU General Public License v3.0 — see LICENSE.
 """
 
 import argparse
+import os
 import re
 import sys
 from collections import Counter
@@ -213,6 +215,24 @@ def build_posts(jobs: list[Job], label: str = "KANNAPOLIS") -> list[list[str]]:
     return posts
 
 
+# Output files written by write_posts(), in either naming scheme: combined
+# ("jobs_..._part3.txt") or --split ("kcs-jobs_..._part3.txt"). Anchored on both
+# ends so --clean never touches README.md, requirements.txt, or any other .txt.
+OUTPUT_FILE_RE = re.compile(r"^(?:[a-z0-9]+-)?jobs_.+_part\d+\.txt$")
+
+
+def clean_previous_output(directory: str = ".") -> int:
+    """Delete earlier run output (*_part{N}.txt) from directory; return the count removed."""
+    removed = 0
+    for name in sorted(os.listdir(directory)):
+        path = os.path.join(directory, name)
+        if OUTPUT_FILE_RE.match(name) and os.path.isfile(path):
+            os.remove(path)
+            removed += 1
+    print(f"Cleaned up {removed} previous output file(s).")
+    return removed
+
+
 def write_posts(posts: list[list[str]], filename_prefix: str) -> None:
     """Write each post chunk to its own numbered .txt file and print a summary."""
     for i, lines in enumerate(posts, 1):
@@ -266,7 +286,17 @@ def main() -> None:
              "so 'car' skips 'Carolina' and 'Care'. A value containing regex "
              "syntax is used as a regex instead. Applies across all modules.",
     )
+    parser.add_argument(
+        "--clean", action="store_true",
+        help="Delete previous output files (jobs_*_part{N}.txt and "
+             "{slug}-jobs_*_part{N}.txt) from the current directory, then exit "
+             "without running any modules",
+    )
     args = parser.parse_args()
+
+    if args.clean:
+        clean_previous_output()
+        return
 
     title_filters: list[re.Pattern] = []
     title_excludes: list[re.Pattern] = []
