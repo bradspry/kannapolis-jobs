@@ -81,7 +81,14 @@ def _fetch_job_address(page, url: str) -> str:
     """Visit a job's detail page and read its full posted address."""
     try:
         page.goto(url, wait_until="networkidle", timeout=60000)
-        page.wait_for_selector("span.locationDisplay", timeout=15000)
+        # The page's own job data (phApp.ddo.jobDetail) carries the street address; the
+        # span.locationDisplay it used to show was dropped from the page in late 2026.
+        address = page.evaluate(
+            "() => { const j = window.phApp?.ddo?.jobDetail?.data?.job;"
+            " return j ? (j.address || j.location || '') : ''; }"
+        )
+        if address:
+            return re.sub(r"\s+", " ", address).strip()
         el = page.query_selector("span.locationDisplay")
         if el:
             return re.sub(r"\s+", " ", el.inner_text() or "").strip()
