@@ -15,12 +15,6 @@ URL = (
 
 TARGET_CITIES = {"kannapolis", "landis", "china grove"}
 
-SITE_NICKNAMES = {
-    "1894 old beatty ford rd": "85 Overlook",
-    "1400 armstrong street":   "Landis Ridge",
-}
-
-
 def _location_matches(text: str) -> bool:
     """True if the text mentions one of the target Kannapolis-area cities."""
     if not text:
@@ -29,12 +23,21 @@ def _location_matches(text: str) -> bool:
     return any(city in t for city in TARGET_CITIES)
 
 
-def _format_address(full_address: str) -> str:
-    """Shorten a full address to "street, city" and prefix a known site nickname if any."""
-    parts = [p.strip() for p in full_address.split(",")]
-    short = f"{parts[0]}, {parts[1]}" if len(parts) >= 2 else full_address
-    nickname = SITE_NICKNAMES.get(parts[0].lower(), "")
-    return f"({nickname}) {short}" if nickname else short
+STATES = {"north carolina": "NC", "south carolina": "SC"}
+
+
+def _format_address(location: str) -> str:
+    """Shorten a posting's location to what its page header shows, e.g. "China Grove, North Carolina, 28023,
+    United States of America" -> "China Grove, NC 28023". A leading street address, if one comes through, is dropped:
+    the posting pages don't show it."""
+    parts = [p.strip() for p in location.split(",") if p.strip()]
+    parts = [p for p in parts if p.lower() not in ("united states of america", "united states", "usa")]
+    if parts and re.match(r"\d", parts[0]) and len(parts) > 1:
+        parts = parts[1:]
+    city = parts[0] if parts else location
+    state = next((STATES.get(p.lower(), p) for p in parts[1:] if not re.fullmatch(r"\d{5}", p)), "")
+    zipc = next((p for p in parts[1:] if re.fullmatch(r"\d{5}", p)), "")
+    return f"{city}, {state} {zipc}".strip().rstrip(",") if state else city
 
 
 def _extract_jobs_from_page(page) -> list[dict]:
@@ -78,14 +81,14 @@ def _extract_jobs_from_page(page) -> list[dict]:
 
 
 def _fetch_job_address(page, url: str) -> str:
-    """Visit a job's detail page and read its full posted address."""
+    """Visit a job's detail page and read its posted location (city, state, ZIP)."""
     try:
         page.goto(url, wait_until="networkidle", timeout=60000)
-        # The page's own job data (phApp.ddo.jobDetail) carries the street address; the
-        # span.locationDisplay it used to show was dropped from the page in late 2026.
+        # The page's own job data (phApp.ddo.jobDetail): its "location" is what the page header shows
+        # (city, state, ZIP). The data also carries a street address the page doesn't show; not used.
         address = page.evaluate(
             "() => { const j = window.phApp?.ddo?.jobDetail?.data?.job;"
-            " return j ? (j.address || j.location || '') : ''; }"
+            " return j ? (j.location || j.cityStateCountry || '') : ''; }"
         )
         if address:
             return re.sub(r"\s+", " ", address).strip()
