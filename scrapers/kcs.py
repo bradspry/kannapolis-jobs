@@ -64,9 +64,14 @@ def _parse_listing(frame: Frame) -> list[dict]:
         job_id = id_m.group(1)
         jobs.setdefault(job_id, {"title": "", "url": "", "location": ""})
 
+        # Tell the two links apart by what they do, not by their text: AppliTrack's link text now carries a
+        # screen-reader suffix ("Print Version - Preschool Teacher"), which shows up in the text wherever the
+        # page's CSS doesn't hide it (Dec 2026: every job was skipped on GitHub's servers).
         text = _clean(link.inner_text())
+        is_print = "ApplitrackHardcodedURL" in href and "mailto:" not in href or text.startswith("Print Version")
+        is_email = "The position is" in href or text.startswith("Email To A Friend")
 
-        if text == "Print Version":
+        if is_print and not is_email:
             q_m = re.search(r"ApplitrackHardcodedURL(\?[^'\"]+)", href)
             if q_m:
                 jobs[job_id]["url"] = DETAIL_BASE + q_m.group(1)
@@ -74,7 +79,7 @@ def _parse_listing(frame: Frame) -> list[dict]:
                 if not jobs[job_id]["location"]:
                     jobs[job_id]["location"] = _nearby_location(link)
 
-        elif text == "Email To A Friend":
+        elif is_email:
             t_m = re.search(r"The position is ([^.]+)\.", href)
             if t_m:
                 jobs[job_id]["title"] = t_m.group(1).strip()
