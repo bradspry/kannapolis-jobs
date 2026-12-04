@@ -33,3 +33,13 @@ class BaseScraper(ABC):
     def fetch(self, keyword: str = "") -> list[Job]:
         """Fetch current listings, optionally filtered by keyword, as a list of Job."""
         ...
+
+
+def page_ok(resp, first: bool) -> bool:
+    """True if a page of listings came back. A refusal or an error raises, so it's never mistaken for "no openings"
+    (Monarch's 429s, Dec. 2026) or for the end of the list; only a 404 after the first page means there are no more."""
+    if resp.status_code == 200:
+        return True
+    if resp.status_code == 404 and not first:
+        return False
+    raise RuntimeError(f"HTTP {resp.status_code} from {resp.url.split('/')[2]}")

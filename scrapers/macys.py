@@ -9,7 +9,7 @@ import re
 
 import requests
 
-from .base import BaseScraper, Job
+from .base import BaseScraper, Job, page_ok
 
 BASE_URL = "https://ebwh.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001"
 API_URL = "https://ebwh.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions"
@@ -56,7 +56,7 @@ class MacysScraper(BaseScraper):
                 headers=HEADERS,
                 timeout=15,
             )
-            if resp.status_code != 200:
+            if not page_ok(resp, first=offset == 0):
                 break
 
             item = (resp.json().get("items") or [None])[0]

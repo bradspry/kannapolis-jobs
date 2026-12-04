@@ -9,7 +9,7 @@ import re
 
 import requests
 
-from .base import BaseScraper, Job
+from .base import BaseScraper, Job, page_ok
 
 
 def _clean(text: str) -> str:
@@ -72,7 +72,7 @@ class WorkdayScraper(BaseScraper):
                 body["appliedFacets"]["locations"] = self.location_ids
 
             resp = requests.post(api_url, json=body, timeout=15)
-            if resp.status_code != 200:
+            if not page_ok(resp, first=offset == 0):
                 break
 
             data = resp.json()

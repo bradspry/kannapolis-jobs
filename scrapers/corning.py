@@ -11,7 +11,7 @@ import re
 
 import requests
 
-from .base import BaseScraper, Job
+from .base import BaseScraper, Job, page_ok
 
 BASE_URL = "https://corningjobs.corning.com"
 SEARCH_URL = f"{BASE_URL}/search/"
@@ -62,7 +62,7 @@ class CorningScraper(BaseScraper):
                 params["startrow"] = startrow
 
             resp = requests.get(SEARCH_URL, params=params, headers=HEADERS, timeout=15)
-            if resp.status_code != 200:
+            if not page_ok(resp, first=startrow == 0):
                 break
 
             rows = ROW_RE.findall(resp.text)

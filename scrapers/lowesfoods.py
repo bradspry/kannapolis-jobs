@@ -1,67 +1,38 @@
-"""Lowes Foods job listings via the Appcast landing-page API, filtered to Kannapolis, NC.
+"""Lowes Foods job listings from its iCIMS careers site, filtered to Kannapolis, NC.
 
-The careers site (apply.appcast.io/l/lowes-foods-careers) is an Angular app
-whose job list is backed by a plain JSON endpoint,
-`/api/tools/landing_page/{slug}/jobs`. Server-rendered HTML only ever carries
-the first page, so we call that endpoint directly and page through it.
+lowesfoods.com/careers links to careers-lowesfoods.icims.com ("See all openings"). Its search pages are plain
+HTML (with `in_iframe=1`, which the site's own wrapper page uses) and take a location from the search form's
+list. A town is in that list only while it has openings, so no Kannapolis there means no openings.
+(Until Dec. 2026 this read Appcast's landing-page API, which is gone.)
 
-The search is a radius search around Kannapolis, so results also cover the
-Charlotte metro and even across the SC line — keep only postings whose
-location city is Kannapolis itself. The wide RADIUS is deliberate: filtering
-on the city is what makes the result exact, and a generous radius means a
-Kannapolis store sitting off Appcast's geocoded centroid is still seen.
-
-The endpoint takes a `keyword`, but it only re-ranks the full result set
-rather than narrowing it, so this module ignores keywords and always returns
-every current Kannapolis posting.
+Keywords are ignored: this module always returns every current Kannapolis posting.
 """
 
+import html
 import re
 
 import requests
 
-from .base import BaseScraper, Job
+from .base import BaseScraper, Job, page_ok
 
-SLUG = "lowes-foods-careers"
-API_URL = f"https://apply.appcast.io/api/tools/landing_page/{SLUG}/jobs"
-JOB_URL = f"https://apply.appcast.io/l/{SLUG}/job/{{job_id}}"
-LOCATION = "Kannapolis, NC, USA"
-RADIUS = "40miles"
-TARGET_CITY = "kannapolis"
-PAGE_SIZE = 12
-MAX_PAGES = 25
+BASE_URL = "https://careers-lowesfoods.icims.com"
+SEARCH_URL = f"{BASE_URL}/jobs/search"
+LOCATION_ID = "12781-12817-Kannapolis"
+TARGET_LOCATION = "us-nc-kannapolis"
+MAX_PAGES = 10
 
-HEADERS = {
-    "Accept": "application/json",
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/124.0.0.0 Safari/537.36"
-    ),
-}
+HEADERS = {"User-Agent": "kannapolis-jobs/1.0"}
+
+CARD_RE = re.compile(r'<li class="iCIMS_JobCardItem">(.*?)</li>', re.DOTALL)
+LOCATION_RE = re.compile(r"Job Locations</span>\s*<span\s*>(.*?)</span>", re.DOTALL)
+LINK_RE = re.compile(r'<a href="([^"?]+/jobs/\d+/[^"?]*)[^"]*" class="iCIMS_Anchor".*?<h3[^>]*>(.*?)</h3>', re.DOTALL)
+ADDRESS_RE = re.compile(r'>Address</span>\s*</dt>\s*<dd[^>]*>\s*<span\s*>(.*?)</span>', re.DOTALL)
+PAGES_RE = re.compile(r"Page\s+\d+\s+of\s+(\d+)", re.IGNORECASE)
 
 
 def _clean(text: str) -> str:
-    """Collapse whitespace and trim."""
-    return re.sub(r"\s+", " ", text or "").strip()
-
-
-def _strip_location_suffix(title: str, city: str, state: str) -> str:
-    """Drop a trailing "<City> <ST>" from a job title.
-
-    Lowes Foods tacks the store's city and state onto most titles ("Deli Clerk
-    PT Kannapolis NC"), but not all of them ("Lead Grocery Stocker FT"). The
-    Location line already says where the job is, so removing the suffix keeps
-    titles consistent with each other and with the site's own job pages, which
-    show the bare title.
-    """
-    if not city or not state:
-        return title
-    stripped = re.sub(
-        rf"[\s,/-]*{re.escape(city)}[\s,]*{re.escape(state)}\s*$",
-        "", title, flags=re.IGNORECASE,
-    ).strip()
-    return stripped or title
+    """Drop tags and entities, collapse whitespace and trim."""
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text or ""))).strip()
 
 
 class LowesFoodsScraper(BaseScraper):
@@ -74,64 +45,46 @@ class LowesFoodsScraper(BaseScraper):
         return "lowesfoods"
 
     def fetch(self, keyword: str = "") -> list[Job]:
-        """Page through the Appcast jobs API, keeping only Kannapolis postings."""
+        """Page through the Kannapolis search results."""
         results: list[Job] = []
         seen: set[str] = set()
 
         print("  Fetching Lowes Foods job listings...")
         for page in range(MAX_PAGES):
-            params = {
-                "page": page,
-                "jobs_per_page": PAGE_SIZE,
-                "radius": RADIUS,
-                "plain_text_body": "false",
-                "location": LOCATION,
-                "keyword": "",
-                "is_user_input_location": "false",
-                "country_code": "",
-                "usps_code": "",
-            }
-            resp = requests.get(API_URL, params=params, headers=HEADERS, timeout=20)
-            if resp.status_code != 200:
-                print(f"  Request failed on page {page + 1}: HTTP {resp.status_code}")
+            params = {"ss": 1, "searchLocation": LOCATION_ID, "in_iframe": 1, "pr": page}
+            resp = requests.get(SEARCH_URL, params=params, headers=HEADERS, timeout=20)
+            if not page_ok(resp, first=page == 0):
                 break
+            if 'value="12781-' not in resp.text:
+                raise RuntimeError("no location list on the Lowes Foods search page; has it changed?")
+            if f'value="{LOCATION_ID}"' not in resp.text:
+                break  # no openings in Kannapolis
 
-            data = resp.json()
-            jobs = data.get("jobs") or []
-            if not jobs:
-                break
-
-            for job in jobs:
-                job_id = str(job.get("id") or "")
-                if not job_id or job_id in seen:
+            cards = CARD_RE.findall(resp.text)
+            if page == 0 and not cards:
+                raise RuntimeError("Kannapolis is listed but no openings were found; has the page changed?")
+            for card in cards:
+                loc, link, addr = LOCATION_RE.search(card), LINK_RE.search(card), ADDRESS_RE.search(card)
+                if not loc or not link or TARGET_LOCATION not in _clean(loc.group(1)).lower():
                     continue
-
-                loc = job.get("location") or {}
-                city = _clean(loc.get("city") or "")
-                if city.lower() != TARGET_CITY:
+                url, title = link.group(1), _clean(link.group(2))
+                if not title or url in seen:
                     continue
+                seen.add(url)
 
-                state = _clean(loc.get("state") or "")
-                zip_code = _clean(loc.get("zip") or "")
-                title = _strip_location_suffix(_clean(job.get("title") or ""), city, state)
-                if not title:
-                    continue
-
-                location = ", ".join(p for p in (city, state) if p)
-                if zip_code:
-                    location = f"{location} {zip_code}".strip()
-
-                seen.add(job_id)
+                street = _clean(addr.group(1)) if addr else ""
+                location = f"{street}, Kannapolis, NC" if street else "Kannapolis, NC"
                 print(f"  {title}  |  {location}")
                 results.append(Job(
                     title=title,
                     company="Lowes Foods",
                     location=location,
-                    url=JOB_URL.format(job_id=job_id),
+                    url=url,
                     source="Lowes Foods",
                 ))
 
-            if page + 1 >= (data.get("pages_total") or 0):
+            pages = PAGES_RE.search(resp.text)
+            if page + 1 >= (int(pages.group(1)) if pages else 1):
                 break
 
         print(f"  Found {len(results)} job(s).")

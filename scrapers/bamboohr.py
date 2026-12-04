@@ -9,7 +9,7 @@ import re
 
 import requests
 
-from .base import BaseScraper, Job
+from .base import BaseScraper, Job, page_ok
 
 API_URL = "https://{subdomain}.bamboohr.com/careers/list"
 DETAIL_URL = "https://{subdomain}.bamboohr.com/careers/{job_id}"
@@ -59,9 +59,7 @@ class BambooHRScraper(BaseScraper):
         print(f"  Fetching {self.company} job listings...")
         url = API_URL.format(subdomain=self.subdomain)
         resp = requests.get(url, headers={"Accept": "application/json"}, timeout=15)
-        if resp.status_code != 200:
-            print(f"  Request failed: HTTP {resp.status_code}")
-            return results
+        page_ok(resp, first=True)
 
         postings = resp.json().get("result") or []
         for posting in postings:

@@ -4,7 +4,7 @@ import re
 
 import requests
 
-from .base import BaseScraper, Job
+from .base import BaseScraper, Job, page_ok
 
 API_URL  = "https://prod-search-api.jobsyn.org/api/v1/solr/search?location=concord-nc&page={page}"
 BASE_URL = "https://jobsearch.lilly.com"
@@ -49,7 +49,7 @@ class LillyScraper(BaseScraper):
         print("  Fetching Lilly job listings...")
         for page in range(1, 20):
             resp = requests.get(API_URL.format(page=page), headers=HEADERS, timeout=15)
-            if resp.status_code != 200:
+            if not page_ok(resp, first=page == 1):
                 break
             jobs = resp.json().get("jobs") or []
             if not jobs:

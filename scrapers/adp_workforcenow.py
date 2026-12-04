@@ -9,7 +9,7 @@ import re
 
 import requests
 
-from .base import BaseScraper, Job
+from .base import BaseScraper, Job, page_ok
 
 API_URL = "https://workforcenow.adp.com/mascsr/default/careercenter/public/events/staffing/v1/job-requisitions"
 DETAIL_URL = (
@@ -75,7 +75,7 @@ class ADPWorkforceNowScraper(BaseScraper):
                 "$skip": skip,
             }
             resp = requests.get(API_URL, params=params, timeout=15)
-            if resp.status_code != 200:
+            if not page_ok(resp, first=skip == 0):
                 break
 
             data = resp.json()

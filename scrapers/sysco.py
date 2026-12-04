@@ -10,7 +10,7 @@ import re
 
 import requests
 
-from .base import BaseScraper, Job
+from .base import BaseScraper, Job, page_ok
 
 BASE_URL = "https://careers.sysco.com"
 SEARCH_URL = (
@@ -60,7 +60,7 @@ class SyscoScraper(BaseScraper):
         while True:
             url = SEARCH_URL if page == 1 else f"{SEARCH_URL}?p={page}"
             resp = requests.get(url, headers=HEADERS, timeout=15)
-            if resp.status_code != 200:
+            if not page_ok(resp, first=page == 1):
                 break
 
             if total is None:

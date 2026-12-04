@@ -17,7 +17,7 @@ import re
 
 import requests
 
-from .base import BaseScraper, Job
+from .base import BaseScraper, Job, page_ok
 
 LANDING_URL = "https://careers.chewy.com/us/en/salisbury-nc-warehouse-and-fulfillment-center-jobs"
 
@@ -50,9 +50,7 @@ class ChewyScraper(BaseScraper):
 
         print("  Fetching Chewy job listings...")
         resp = requests.get(LANDING_URL, headers=HEADERS, timeout=15)
-        if resp.status_code != 200:
-            print(f"  Request failed: HTTP {resp.status_code}")
-            return results
+        page_ok(resp, first=True)
 
         marker = "phApp.ddo = "
         idx = resp.text.find(marker)

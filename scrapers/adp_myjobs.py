@@ -13,7 +13,7 @@ import re
 
 import requests
 
-from .base import BaseScraper, Job
+from .base import BaseScraper, Job, page_ok
 
 CONFIG_URL = "https://myjobs.adp.com/public/staffing/v1/career-site/{domain}"
 SEARCH_URL = "https://my.adp.com/myadp_prefix/mycareer/public/staffing/v1/job-requisitions/apply-custom-filters"
@@ -68,14 +68,11 @@ class ADPMyJobsScraper(BaseScraper):
 
         print(f"  Fetching {self.company} job listings...")
         cfg_resp = requests.get(CONFIG_URL.format(domain=self.domain), headers=HEADERS, timeout=15)
-        if cfg_resp.status_code != 200:
-            print(f"  Career-site config request failed: HTTP {cfg_resp.status_code}")
-            return results
+        page_ok(cfg_resp, first=True)
 
         token = cfg_resp.json().get("myJobsToken")
         if not token:
-            print("  No myJobsToken found in career-site config.")
-            return results
+            raise RuntimeError("no myJobsToken in the career-site config")
 
         search_headers = {**HEADERS, "myJobsToken": token, "rolecode": "manager"}
 
@@ -90,7 +87,7 @@ class ADPMyJobsScraper(BaseScraper):
                 "tz": "America/New_York",
             }
             resp = requests.get(SEARCH_URL, params=params, headers=search_headers, timeout=15)
-            if resp.status_code != 200:
+            if not page_ok(resp, first=skip == 0):
                 break
 
             data = resp.json()
