@@ -236,6 +236,7 @@ every one of them.
 | Speedway Motorsports | `speedway` | ADP WorkforceNow public API, filtered to Concord/Harrisburg | No |
 | Standard Process | `standardprocess` | UltiPro job board API | Yes |
 | Sysco | `sysco` | TalentBrew career site (radius search, filtered to Concord) | No |
+| Target | `target` | Playwright (job search, filtered to the Concord store at 6150 Bayfield Pkwy) | No |
 | UNC | `unc` | Atom feed, filtered to Kannapolis-area postings | Yes |
 | UNC Charlotte | `uncc` | Atom feed | Yes |
 | UNC Greensboro | `uncg` | Atom feed, filtered to Kannapolis-area postings | Yes |

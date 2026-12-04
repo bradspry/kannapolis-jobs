@@ -31,6 +31,7 @@ from scrapers.cfasupply import CFASupplyScraper
 from scrapers.momentec import MomentecScraper
 from scrapers.gfs import GFSScraper
 from scrapers.shoeshow import ShoeShowScraper
+from scrapers.target import TargetScraper
 from scrapers.uncc import UNCCScraper
 from scrapers.rccc import RCCCScraper
 from scrapers.unc import UNCScraper
@@ -57,7 +58,7 @@ from scrapers.atrium import AtriumScraper
 from scrapers.foodlion import FoodLionScraper
 from scrapers.base import Job
 
-ALL_SCRAPERS = [IndeedScraper(), IndeedRemoteScraper(), DHLScraper(), KCSScraper(), CityOfKannapolisScraper(), CFASupplyScraper(), MomentecScraper(), GFSScraper(), ShoeShowScraper(), UNCCScraper(), RCCCScraper(), UNCScraper(), NCStateScraper(), AppStateScraper(), UNCGScraper(), StandardProcessScraper(), LillyScraper(), CabarrusCountyScraper(), CabarrusCountySchoolsScraper(), RowanCountyGovernmentScraper(), RowanCountySchoolsScraper(), SpeedwayMotorsportsScraper(), CabarrusHealthAllianceScraper(), MonarchScraper(), RebelScraper(), CorningScraper(), ChewyScraper(), SyscoScraper(), MacysScraper(), WestrockCoffeeScraper(), LowesFoodsScraper(), AtriumScraper(), FoodLionScraper()]
+ALL_SCRAPERS = [IndeedScraper(), IndeedRemoteScraper(), DHLScraper(), KCSScraper(), CityOfKannapolisScraper(), CFASupplyScraper(), MomentecScraper(), GFSScraper(), ShoeShowScraper(), UNCCScraper(), RCCCScraper(), UNCScraper(), NCStateScraper(), AppStateScraper(), UNCGScraper(), StandardProcessScraper(), LillyScraper(), CabarrusCountyScraper(), CabarrusCountySchoolsScraper(), RowanCountyGovernmentScraper(), RowanCountySchoolsScraper(), SpeedwayMotorsportsScraper(), CabarrusHealthAllianceScraper(), MonarchScraper(), RebelScraper(), CorningScraper(), ChewyScraper(), SyscoScraper(), MacysScraper(), WestrockCoffeeScraper(), LowesFoodsScraper(), AtriumScraper(), FoodLionScraper(), TargetScraper()]
 
 MAX_LINES = 99
 SEP  = "=" * 10

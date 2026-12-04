@@ -13,6 +13,7 @@ class Job:
     url: str
     source: str
     department: str = ""  # when the source names one
+    schedule: str = ""  # "Part-time" or "Full-time", when the source says
 
 
 class BaseScraper(ABC):
