@@ -197,6 +197,7 @@ def build_posts(jobs: list[Job], label: str = "KANNAPOLIS") -> list[list[str]]:
             f"Job Title : {job.title    or 'N/A'}",
             f"Company   : {job.company  or 'N/A'}",
             f"Location  : {job.location or 'N/A'}",
+            *([f"Department: {job.department}"] if job.department else []),
             f"Link      : {job.url      or 'N/A'}",
         ]
         candidate = ([DASH] if jobs_in_chunk > 0 else []) + jl

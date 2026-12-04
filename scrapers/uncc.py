@@ -41,6 +41,9 @@ class UNCCScraper(BaseScraper):
             link_el = entry.find("atom:link[@rel='alternate']", NS)
             url = link_el.attrib.get("href", "") if link_el is not None else ""
 
+            # PeopleAdmin puts the hiring department in the entry's author
+            department = (entry.findtext("atom:author/atom:name", "", NS) or "").strip()
+
             print(f"  {title}")
             results.append(Job(
                 title=title,
@@ -48,6 +51,7 @@ class UNCCScraper(BaseScraper):
                 location="Charlotte, NC",
                 url=url,
                 source="UNC Charlotte",
+                department=department,
             ))
 
         print(f"  Found {len(results)} job(s).")

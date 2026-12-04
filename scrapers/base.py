@@ -12,6 +12,7 @@ class Job:
     location: str
     url: str
     source: str
+    department: str = ""  # when the source names one
 
 
 class BaseScraper(ABC):
