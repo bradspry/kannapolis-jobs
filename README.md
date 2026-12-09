@@ -254,3 +254,9 @@ listing set (they already scope to a specific employer/location).
 ## License
 
 Licensed under the GNU General Public License v3.0 — see [LICENSE](LICENSE).
+
+## Who's calling
+
+Every request says so honestly: `kannapolis-jobs/1.0 (<KDASH_CONTACT>)`, from `scrapers/identity.py`. Set `KDASH_CONTACT`
+(a name, site or email) so a careers site's owner can reach whoever is running this. No scraper poses as a browser or
+borrows a site's own referer or origin; a careers site that turns this identity away isn't read, it's linked instead.

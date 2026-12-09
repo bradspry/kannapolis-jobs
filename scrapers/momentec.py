@@ -5,6 +5,7 @@ import re
 from playwright.sync_api import sync_playwright
 
 from .base import BaseScraper, Job
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 LISTING_URL = (
     "https://www.paycomonline.net/v4/ats/web.php/portal/"
@@ -35,11 +36,7 @@ class MomentecScraper(BaseScraper):
             print("  Launching browser...")
             browser = p.chromium.launch(headless=True)
             page = browser.new_page(
-                user_agent=(
-                    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-                    "AppleWebKit/537.36 (KHTML, like Gecko) "
-                    "Chrome/124.0.0.0 Safari/537.36"
-                )
+                user_agent=USER_AGENT
             )
 
             print("  Loading Momentec job listings...")

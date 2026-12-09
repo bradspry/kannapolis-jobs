@@ -17,6 +17,7 @@ from urllib.parse import urlencode
 import requests
 
 from .base import BaseScraper, Job
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 API_URL   = "https://api.schoolspring.com/api/Jobs/GetPagedJobsWithSearch"
 JOB_URL   = "https://{domain}/jobdetail?jobId={job_id}"
@@ -71,7 +72,7 @@ class SchoolSpringScraper(BaseScraper):
             }
             resp = requests.get(
                 f"{API_URL}?{urlencode(params)}",
-                headers={"Accept": "application/json", "Referer": f"https://{self.domain}/"},
+                headers={"Accept": "application/json"},
                 timeout=30,
             )
             resp.raise_for_status()

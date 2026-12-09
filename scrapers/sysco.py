@@ -11,6 +11,7 @@ import re
 import requests
 
 from .base import BaseScraper, Job, page_ok
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 BASE_URL = "https://careers.sysco.com"
 SEARCH_URL = (
@@ -20,11 +21,7 @@ SEARCH_URL = (
 TARGET_LOCATION = "concord, cabarrus county, nc"
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/124.0.0.0 Safari/537.36"
-    )
+    "User-Agent": USER_AGENT
 }
 
 TOTAL_RE = re.compile(r'<h1 id="search-results-headline-label">(\d+) Results found')

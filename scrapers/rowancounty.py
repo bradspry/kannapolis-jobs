@@ -5,6 +5,7 @@ from urllib.parse import quote
 import requests
 
 from .base import BaseScraper, Job
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 API_URL  = "https://rowancountync.tylerportico.com/tess/citizen/api/Positions"
 BASE_URL = "https://rowancountync.tylerportico.com/tess/citizen/jobs/job-list"

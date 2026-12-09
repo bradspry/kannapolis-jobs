@@ -14,6 +14,7 @@ import re
 import requests
 
 from .base import BaseScraper, Job, page_ok
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 BASE_URL = "https://careers-lowesfoods.icims.com"
 SEARCH_URL = f"{BASE_URL}/jobs/search"
@@ -21,7 +22,7 @@ LOCATION_ID = "12781-12817-Kannapolis"
 TARGET_LOCATION = "us-nc-kannapolis"
 MAX_PAGES = 10
 
-HEADERS = {"User-Agent": "kannapolis-jobs/1.0"}
+HEADERS = {"User-Agent": USER_AGENT}
 
 CARD_RE = re.compile(r'<li class="iCIMS_JobCardItem">(.*?)</li>', re.DOTALL)
 LOCATION_RE = re.compile(r"Job Locations</span>\s*<span\s*>(.*?)</span>", re.DOTALL)

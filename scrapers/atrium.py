@@ -17,6 +17,7 @@ import re
 import requests
 
 from .base import BaseScraper, Job
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 API_URL = "https://jobsapi-internal.m-cloud.io/api/job"
 ORG_ID = "2297"
@@ -31,12 +32,7 @@ MAX_PAGES = 25
 
 HEADERS = {
     "Accept": "application/json",
-    "Referer": "https://careers.advocatehealth.org/",
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/124.0.0.0 Safari/537.36"
-    ),
+    "User-Agent": USER_AGENT,
 }
 
 

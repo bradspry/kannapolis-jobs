@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 import requests
 
 from .base import BaseScraper, Job
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 FEED_URL = "https://jobs.ncsu.edu/postings/all_jobs.atom"
 NS = {"atom": "http://www.w3.org/2005/Atom"}

@@ -3,6 +3,7 @@
 import requests
 
 from .base import BaseScraper, Job
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 BASE_URL = "https://recruiting.ultipro.com/STA1020/JobBoard/1df7fbd1-d8cf-85ff-efe2-77bf30267012"
 SEARCH_URL = f"{BASE_URL}/JobBoardView/LoadSearchResults"

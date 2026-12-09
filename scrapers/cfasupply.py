@@ -12,6 +12,7 @@ import re
 import requests
 
 from .base import BaseScraper, Job
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 API_URL = "https://careers.chick-fil-a.com/api/jobs"
 JOB_URL = "https://careers.chick-fil-a.com/supply/jobs/{slug}?lang=en-us"
@@ -28,11 +29,7 @@ SEARCH_PARAMS = {
 SUPPLY_TAG = "CFA Supply"
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/124.0.0.0 Safari/537.36"
-    ),
+    "User-Agent": USER_AGENT,
     "Accept": "application/json",
 }
 

@@ -5,17 +5,13 @@ import re
 import requests
 
 from .base import BaseScraper, Job, page_ok
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 API_URL  = "https://prod-search-api.jobsyn.org/api/v1/solr/search?location=concord-nc&page={page}"
 BASE_URL = "https://jobsearch.lilly.com"
 HEADERS  = {
-    "referer": "https://jobsearch.lilly.com/",
-    "x-origin": "jobsearch.lilly.com",
     "accept": "application/json",
-    "user-agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-    ),
+    "user-agent": USER_AGENT,  # who's calling, honestly; no borrowed referer or origin (Brad, Dec. 8, 2026)
 }
 
 

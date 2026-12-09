@@ -18,15 +18,12 @@ import re
 import requests
 
 from .base import BaseScraper, Job, page_ok
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 LANDING_URL = "https://careers.chewy.com/us/en/salisbury-nc-warehouse-and-fulfillment-center-jobs"
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/124.0.0.0 Safari/537.36"
-    )
+    "User-Agent": USER_AGENT
 }
 
 

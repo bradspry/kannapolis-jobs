@@ -10,6 +10,7 @@ import re
 import requests
 
 from .base import BaseScraper, Job, page_ok
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 API_URL = "https://{subdomain}.bamboohr.com/careers/list"
 DETAIL_URL = "https://{subdomain}.bamboohr.com/careers/{job_id}"

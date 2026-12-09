@@ -12,6 +12,7 @@ import re
 import requests
 
 from .base import BaseScraper, Job, page_ok
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 BASE_URL = "https://corningjobs.corning.com"
 SEARCH_URL = f"{BASE_URL}/search/"
@@ -23,11 +24,7 @@ TITLE_TAG_RE = re.compile(r'<a\s+([^>]*class="jobTitle-link"[^>]*)>([^<]+)</a>')
 HREF_RE = re.compile(r'href="([^"]+)"')
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/124.0.0.0 Safari/537.36"
-    )
+    "User-Agent": USER_AGENT
 }
 
 

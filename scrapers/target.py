@@ -12,6 +12,7 @@ from urllib.parse import quote, urlencode
 from playwright.sync_api import sync_playwright
 
 from .base import BaseScraper, Job
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 BASE_URL = "https://corporate.target.com"
 ADDRESS = "6150 Bayfield Pkwy, Concord, NC"
@@ -57,7 +58,7 @@ class TargetScraper(BaseScraper):
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             try:
-                page = browser.new_page()
+                page = browser.new_page(user_agent=USER_AGENT)
                 for n in range(1, MAX_PAGES + 1):
                     resp = page.goto(_page_url(n), wait_until="domcontentloaded", timeout=45000)
                     if resp is None or resp.status != 200:

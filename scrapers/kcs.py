@@ -8,6 +8,7 @@ import requests
 from playwright.sync_api import sync_playwright, Frame
 
 from .base import BaseScraper, Job
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 LISTING_URL = "https://www.applitrack.com/kannapolis/onlineapp/default.aspx?all=1"
 DETAIL_BASE = "https://www.applitrack.com/kannapolis/onlineapp/default.aspx"
@@ -123,11 +124,7 @@ class KCSScraper(BaseScraper):
             print("  Launching browser...")
             browser = p.chromium.launch(headless=True)
             context = browser.new_context(
-                user_agent=(
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                    "AppleWebKit/537.36 (KHTML, like Gecko) "
-                    "Chrome/120.0.0.0 Safari/537.36"
-                )
+                user_agent=USER_AGENT
             )
             page = context.new_page()
 

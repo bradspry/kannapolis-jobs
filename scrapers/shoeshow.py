@@ -6,6 +6,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 from .base import BaseScraper, Job
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 LISTING_URL = "https://careers.shoeshow.com/careers"
 BASE_URL    = "https://careers.shoeshow.com"
@@ -35,11 +36,7 @@ class ShoeShowScraper(BaseScraper):
             print("  Launching browser...")
             browser = p.chromium.launch(headless=True)
             page = browser.new_page(
-                user_agent=(
-                    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-                    "AppleWebKit/537.36 (KHTML, like Gecko) "
-                    "Chrome/124.0.0.0 Safari/537.36"
-                )
+                user_agent=USER_AGENT
             )
 
             print("  Loading Shoe Show careers page...")

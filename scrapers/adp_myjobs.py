@@ -14,6 +14,7 @@ import re
 import requests
 
 from .base import BaseScraper, Job, page_ok
+from .identity import USER_AGENT  # noqa: F401  (also makes plain requests calls identify themselves)
 
 CONFIG_URL = "https://myjobs.adp.com/public/staffing/v1/career-site/{domain}"
 SEARCH_URL = "https://my.adp.com/myadp_prefix/mycareer/public/staffing/v1/job-requisitions/apply-custom-filters"
@@ -22,11 +23,7 @@ SELECT_FIELDS = "reqId,jobTitle,publishedJobTitle,requisitionLocations"
 PAGE_SIZE = 50
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/124.0.0.0 Safari/537.36"
-    ),
+    "User-Agent": USER_AGENT,
     "Accept": "application/json",
 }
 
