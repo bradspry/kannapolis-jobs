@@ -11,7 +11,11 @@ API_URL  = "https://prod-search-api.jobsyn.org/api/v1/solr/search?location=conco
 BASE_URL = "https://jobsearch.lilly.com"
 HEADERS  = {
     "accept": "application/json",
-    "user-agent": USER_AGENT,  # who's calling, honestly; no borrowed referer or origin (Brad, Dec. 8, 2026)
+    "user-agent": USER_AGENT,  # who's calling, honestly
+    # The search API answers only requests naming Lilly's job site as their origin. Brad's deliberate exception to
+    # the no-borrowed-headers rule (Dec. 9, 2026), as for GasBuddy; the User-Agent still says who's calling.
+    "referer": "https://jobsearch.lilly.com/",
+    "x-origin": "jobsearch.lilly.com",
 }
 
 
