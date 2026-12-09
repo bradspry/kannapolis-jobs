@@ -1,5 +1,6 @@
 """Rowan-Cabarrus Community College job postings via their public Atom feed."""
 
+import re
 import xml.etree.ElementTree as ET
 
 import requests
@@ -41,6 +42,11 @@ class RCCCScraper(BaseScraper):
 
             link_el = entry.find("atom:link[@rel='alternate']", NS)
             url = link_el.attrib.get("href", "") if link_el is not None else ""
+
+            # With nothing open, the feed carries one placeholder entry ("No Positions Currently Open")
+            # linking to the search page; real postings link to /postings/<number>.
+            if not re.search(r"/postings/\d+", url):
+                continue
 
             print(f"  {title}")
             results.append(Job(
