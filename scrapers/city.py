@@ -48,7 +48,9 @@ class CityOfKannapolisScraper(BaseScraper):
             page = context.new_page()
 
             print("  Loading City of Kannapolis job listings...")
-            page.goto(LISTING_URL, wait_until="networkidle", timeout=60000)
+            # governmentjobs.com keeps background requests going, so "networkidle" can time out on a page that has loaded
+            # (Dec. 15, 2026: City and County both timed out); wait for the page, then for the listings themselves.
+            page.goto(LISTING_URL, wait_until="domcontentloaded", timeout=60000)
 
             try:
                 page.wait_for_selector("li.list-item[data-job-id]", timeout=20000)
