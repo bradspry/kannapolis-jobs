@@ -3,7 +3,7 @@
 Crown Bioscience (preclinical cancer research; a lab at the N.C. Research Campus in Kannapolis) posts its openings
 on its parent JSR's Workday site. Like the Gordon Food Service reader, the careers page is opened in a headless
 browser, like a person would see it; the posting list that page loads for itself is read from that one visit
-(no clicks, no extra requests). Only postings in Kannapolis are kept, so the widget stays hidden while there are
+(no clicks, no extra requests; one second visit if the first times out). Only postings in Kannapolis are kept, so the widget stays hidden while there are
 none. A posting open in several places shows "N Locations" in the list; those are kept only if the page's own
 search for "Kannapolis" returned them, which is the search this visit makes.
 """
@@ -11,7 +11,7 @@ search for "Kannapolis" returned them, which is the search this visit makes.
 import json
 import re
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
 
 from .base import BaseScraper, Job
 from .identity import USER_AGENT
@@ -40,11 +40,20 @@ class CrownBioScraper(BaseScraper):
         with sync_playwright() as p:
             print("  Launching browser...")
             browser = p.chromium.launch(headless=True)
-            page = browser.new_context(user_agent=USER_AGENT).new_page()
-            print("  Loading Crown Bioscience job listings...")
             try:
-                with page.expect_response(lambda r: LIST_DATA in r.url and r.request.method == "POST", timeout=60000) as info:
-                    page.goto(LISTING_URL, wait_until="domcontentloaded", timeout=60000)
+                # Workday is sometimes slow to answer GitHub's servers (timeouts on about half the runs, Dec. 11-17,
+                # 2026, while the same visit from elsewhere took seconds): one more visit before calling it a failure.
+                for attempt in (1, 2):
+                    page = browser.new_context(user_agent=USER_AGENT).new_page()
+                    print("  Loading Crown Bioscience job listings..." if attempt == 1 else "  Timed out; trying once more...")
+                    try:
+                        with page.expect_response(lambda r: LIST_DATA in r.url and r.request.method == "POST", timeout=60000) as info:
+                            page.goto(LISTING_URL, wait_until="domcontentloaded", timeout=60000)
+                        break
+                    except PlaywrightTimeout:
+                        page.context.close()
+                        if attempt == 2:
+                            raise
                 resp = info.value
                 if resp.status != 200:
                     raise RuntimeError(f"HTTP {resp.status} from {SITE}")
