@@ -228,7 +228,7 @@ every one of them.
 | Momentec | `momentec` | Playwright (Paycom) | No |
 | Monarch | `monarch` | Workday CXS public API, filtered to Concord/Kannapolis | Yes |
 | NC State | `ncstate` | Atom feed, filtered to Kannapolis-area postings | Yes |
-| RCCC | `rccc` | Atom feed | Yes |
+| RCCC | `rccc` | SchoolJobs (NEOGOV) careers list, paginated (moved from PeopleAdmin rcccjobs.com, Dec. 2026) | Yes |
 | REBEL | `rebel` | BambooHR public careers API, filtered to Kannapolis (incl. remote) | No |
 | Rowan County Government | `rowancounty` | Tyler Portico public API | Yes |
 | Rowan-Salisbury Schools | `rss` | SchoolSpring public jobs API, paginated | Yes |
